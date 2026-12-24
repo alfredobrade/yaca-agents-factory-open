@@ -37,19 +37,24 @@ telegram_unknown:
   en: "Telegram did not answer, so the token could not be checked. It is kept as it is."
   es: "Telegram no respondió y no se pudo verificar el token. Queda como lo escribiste."
   pt: "O Telegram não respondeu e não deu para verificar o token. Ele fica como você escreveu."
-deepseek_ok: { en: "The key works.", es: "La clave funciona.", pt: "A chave funciona." }
-deepseek_empty:
-  en: "The key works but the account has no balance. Add some at platform.deepseek.com or the agent will not answer."
-  es: "La clave funciona pero la cuenta no tiene saldo. Cargá en platform.deepseek.com o el agente no va a responder."
-  pt: "A chave funciona mas a conta não tem saldo. Adicione em platform.deepseek.com ou o agente não vai responder."
-deepseek_bad:
-  en: "DeepSeek does not recognize that key. Create another one at platform.deepseek.com."
-  es: "DeepSeek no reconoce esa clave. Creá otra en platform.deepseek.com."
-  pt: "O DeepSeek não reconhece essa chave. Crie outra em platform.deepseek.com."
-deepseek_unknown:
-  en: "DeepSeek did not answer, so the key could not be checked. It is kept as it is."
-  es: "DeepSeek no respondió y no se pudo verificar la clave. Queda como la escribiste."
-  pt: "O DeepSeek não respondeu e não deu para verificar a chave. Ela fica como você escreveu."
+model_ok: { en: "The key works.", es: "La clave funciona.", pt: "A chave funciona." }
+model_missing:
+  en: "The key works, but I did not find the model {detail} in your account. If the agent does not answer, check that your account can use it."
+  es: "La clave funciona, pero no encontré el modelo {detail} en tu cuenta. Si el agente no responde, revisá que tu cuenta pueda usarlo."
+  pt: "A chave funciona, mas não encontrei o modelo {detail} na sua conta. Se o agente não responder, confira se sua conta pode usá-lo."
+model_empty:
+  en: "The key works but the account has no balance. Add some at the service or the agent will not answer."
+  es: "La clave funciona pero la cuenta no tiene saldo. Cargá en el servicio o el agente no va a responder."
+  pt: "A chave funciona mas a conta não tem saldo. Adicione no serviço ou o agente não vai responder."
+model_bad:
+  en: "The service does not recognize that key. Create another one."
+  es: "El servicio no reconoce esa clave. Creá otra."
+  pt: "O serviço não reconhece essa chave. Crie outra."
+model_unknown:
+  en: "The service did not answer, so the key could not be checked. It is kept as it is."
+  es: "El servicio no respondió y no se pudo verificar la clave. Queda como la escribiste."
+  pt: "O serviço não respondeu e não deu para verificar a chave. Ela fica como você escreveu."
+key_at: { en: "Create it at {url}", es: "Creala en {url}", pt: "Crie em {url}" }
 pair:
   en: |
     Open this link on the phone or computer where you use Telegram, and press Start:

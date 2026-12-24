@@ -1,12 +1,12 @@
 # Written by the factory. Hermes reads it when it starts.
 model:
-  provider: deepseek-api
-  default: deepseek-flash
-# Declared by hand: Hermes 0.19.0's own "deepseek" provider turns deepseek-flash into deepseek-chat, a name DeepSeek retired.
+  provider: ai-service
+  default: {{provider:model}}
+# Declared by hand and not as a built-in provider: Hermes 0.19.0 turns deepseek-flash into deepseek-chat, a name DeepSeek retired.
 providers:
-  deepseek-api:
-    base_url: https://api.deepseek.com
-    key_env: DEEPSEEK_API_KEY
+  ai-service:
+    base_url: {{provider:base_url}}
+    key_env: MODEL_API_KEY
 agent:
   max_turns: 20
   # This agent talks, remembers and reminds. It cannot run programs, open files or browse. It applies to reminders too.

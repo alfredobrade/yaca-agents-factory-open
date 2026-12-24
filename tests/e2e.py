@@ -42,7 +42,7 @@ def sent(text):
 
 
 (data / "answers").write_text(json.dumps({"lang": "es", "owner_name": "Ana"}))
-(data / "keys").write_text(f"TELEGRAM_BOT_TOKEN={TOKEN}\nTELEGRAM_ALLOWED_USERS={OWNER}\nDEEPSEEK_API_KEY={KEY}\n")
+(data / "keys").write_text(f"TELEGRAM_BOT_TOKEN={TOKEN}\nTELEGRAM_ALLOWED_USERS={OWNER}\nMODEL_API_KEY={KEY}\n")
 subprocess.run([sys.executable, FACTORY, "setup", "--data", data, "--non-interactive", "--answers", data / "answers", "--secrets-env", data / "keys"], check=True)
 config = data / "hermes" / "config.yaml"
 config.write_text(config.read_text().replace("https://api.deepseek.com", fake.url).replace("    extra:\n", f"    extra:\n      base_url: {fake.url}/bot\n"))

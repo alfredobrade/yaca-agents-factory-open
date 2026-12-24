@@ -36,7 +36,7 @@ COMMON = ROOT.parent / "templates" / "_common"
 MESSAGES = yaml.safe_load((ROOT / "messages.yaml").read_text(encoding="utf-8"))
 LANGUAGES = {"en": "English", "es": "Español", "pt": "Português"}
 TYPES = {"text", "select", "bool", "timezone", "secret"}
-PLACEHOLDER = re.compile(r"\{\{\s*([a-z0-9_]+)(?::(value|label))?\s*\}\}")
+PLACEHOLDER = re.compile(r"\{\{\s*([a-z0-9_]+)(?::([a-z_]+))?\s*\}\}")
 TRANSLATED = ("prompt", "help", "pattern_help", "default", "text_true", "text_false")
 
 
@@ -133,6 +133,9 @@ def validate_template(spec: dict, tdir: Path) -> list[str]:
             errs.append(f"data/{lang}/{name}: missing, other languages have it")
     for f in [p for part in ("all", *langs) for p in files_in(tdir / "data" / part) if p.suffix == ".tmpl"]:
         for m in PLACEHOLDER.finditer(f.read_text(encoding="utf-8")):
+            options = next((q.get("options", []) for q in spec["questions"] if q["id"] == m[1]), [])
+            if m[2] not in (None, "value", "label") and not (options and all(m[2] in o for o in options)):
+                errs.append(f"{f.relative_to(tdir)}: '{m[1]}:{m[2]}' is not a field of every option of that question")
             if m[1] != "lang" and kinds.get(m[1], "secret") == "secret":
                 errs.append(f"{f.relative_to(tdir)}: '{m[1]}' " + ("is a secret and cannot go in a file" if m[1] in kinds else "has no question"))
     return errs
@@ -197,10 +200,12 @@ def ask(q: dict, lang: str, current):
         print(f"  x {error}")
 
 
-def ask_secret(q: dict, lang: str, current: str | None, secrets: dict) -> str:
+def ask_secret(q: dict, lang: str, current: str | None, secrets: dict, option: dict | None) -> str:
     print(f"\n{tr(q['prompt'], lang)}")
     if q.get("help"):
         print("  " + tr(q["help"], lang).strip().replace("\n", "\n  "))
+    if option:
+        print("  " + say(lang, "key_at", url=option["key_url"]))
     if current:
         print("  " + say(lang, "keep_secret"))
     elif q.get("pair") == "telegram" and (found := pair(lang, secrets.get("TELEGRAM_BOT_TOKEN", ""))):
@@ -212,7 +217,7 @@ def ask_secret(q: dict, lang: str, current: str | None, secrets: dict) -> str:
             continue
         if q.get("verify") and value != current:
             print("  " + say(lang, "checking"))
-            state, detail = checks.VERIFY[q["verify"]](value)
+            state, detail = checks.VERIFY[q["verify"]](value, option)
             print("  " + say(lang, f"{q['verify']}_{state}", detail=detail))
             if state == "bad":
                 continue
@@ -285,9 +290,14 @@ def cmd_setup(args) -> int:
         qid = q["id"]
         if q["type"] == "secret":
             name = env_names(q)[0]
-            value = new_secrets.get(name) or old_secrets.get(name)
+            option = None
+            if q.get("key_for"):  # a key belongs to the service it was made for
+                other = next(x for x in spec["questions"] if x["id"] == q["key_for"])
+                option = next(o for o in other["options"] if o["value"] == answers[q["key_for"]])
+            stale = bool(option) and before.get(q["key_for"]) not in (None, answers[q["key_for"]])
+            value = new_secrets.get(name) or (None if stale else old_secrets.get(name))
             if interactive and name not in new_secrets:
-                value = ask_secret(q, lang, value, secrets)
+                value = ask_secret(q, lang, value, secrets, option)
             elif error := error_in(q, value or "", lang):
                 raise Problem(f"{name}: {error}")
             secrets.update(dict.fromkeys(env_names(q), value))
@@ -340,7 +350,7 @@ def text_for(q: dict, value, mode: str | None, lang: str) -> str:
         return str(value)
     if q["type"] in ("select", "timezone"):
         o = next((o for o in q["options"] if o["value"] == value), {"label": value})
-        return tr(o["label"] if mode == "label" else o.get("text", o["label"]), lang)
+        return tr(o["label"] if mode == "label" else o[mode] if mode else o.get("text", o["label"]), lang)
     if q["type"] == "bool":
         return tr(q.get("text_true" if value else "text_false", ""), lang)
     return str(value).strip()

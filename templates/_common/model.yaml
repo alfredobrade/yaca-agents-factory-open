@@ -1,0 +1,27 @@
+# Which AI service the agent thinks with, and its key. To offer another one, add an option: any service with an
+# OpenAI-compatible API works with just these three fields (Hermes picks the API type from the address).
+questions:
+  - id: provider
+    type: select
+    prompt: { en: "Which AI service will your agent use?", es: "¿Qué servicio de IA va a usar tu agente?", pt: "Qual serviço de IA seu agente vai usar?" }
+    help:
+      en: "It is the brain of your agent. Each one needs its own account and key, and you pay it directly, by use."
+      es: "Es el cerebro de tu agente. Cada uno pide su propia cuenta y clave, y le pagás directo, por uso."
+      pt: "É o cérebro do seu agente. Cada um pede sua própria conta e chave, e você paga direto a ele, por uso."
+    default: deepseek
+    options:
+      - { value: deepseek, label: "DeepSeek", model: deepseek-flash, base_url: "https://api.deepseek.com", key_url: "https://platform.deepseek.com/api_keys" }
+      - { value: openai, label: "OpenAI", model: gpt-6-luna, base_url: "https://api.openai.com/v1", key_url: "https://platform.openai.com/api-keys" }
+      - { value: qwen, label: "Qwen (Alibaba Cloud)", model: qwen3.7-flash, base_url: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1", key_url: "https://modelstudio.console.alibabacloud.com/ap-southeast-1/settings/api-key" }
+      - { value: claude, label: "Claude (Anthropic)", model: claude-haiku-5-5, base_url: "https://api.anthropic.com", key_url: "https://platform.claude.com/docs/en/get-api-key" }
+  - id: model_key
+    type: secret
+    env: MODEL_API_KEY
+    key_for: provider
+    verify: model
+    prompt: { en: "Your key for that service", es: "Tu clave de ese servicio", pt: "Sua chave desse serviço" }
+    pattern: '[A-Za-z0-9_.-]{16,}'
+    pattern_help:
+      en: "that does not look like a key: it is a long line of letters and numbers"
+      es: "eso no parece una clave: es una línea larga de letras y números"
+      pt: "isso não parece uma chave: é uma linha longa de letras e números"

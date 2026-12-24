@@ -14,7 +14,6 @@ import urllib.parse
 import urllib.request
 
 TELEGRAM = os.environ.get("YACA_TELEGRAM_API", "https://api.telegram.org")
-DEEPSEEK = os.environ.get("YACA_DEEPSEEK_API", "https://api.deepseek.com")
 
 
 def get(url: str, headers: dict | None = None, timeout: float = 15) -> tuple[int, dict]:
@@ -35,14 +34,26 @@ def telegram(token: str) -> tuple[str, str]:
     return ("bad" if status in (401, 404) else "unknown"), ""
 
 
-def deepseek(key: str) -> tuple[str, str]:
-    status, body = get(f"{DEEPSEEK}/user/balance", {"Authorization": f"Bearer {key}"})
-    if status == 200:
-        return ("ok" if body.get("is_available") else "empty"), ""
-    return ("bad" if status == 401 else "unknown"), ""
+def model(key: str, option: dict) -> tuple[str, str]:
+    """Whether the key works for that service, and whether its models include the one the agent will ask for."""
+    base = os.environ.get("YACA_MODEL_API", option["base_url"]).rstrip("/")
+    native = "api.anthropic.com" in option["base_url"]
+    url, headers = (f"{base}/v1/models", {"x-api-key": key, "anthropic-version": "2023-06-01"}) if native else (f"{base}/models", {"Authorization": f"Bearer {key}"})
+    status, body = get(url, headers)
+    if status in (401, 403):
+        return "bad", ""
+    if status != 200 or not isinstance(body.get("data"), list):
+        return "unknown", ""   # not every service lists its models: that says nothing about the key
+    if option["model"].lower() not in (str(m.get("id", "")).lower().removeprefix("models/") for m in body["data"] if isinstance(m, dict)):
+        return "missing", option["model"]
+    if option["value"] == "deepseek":
+        state, balance = get(f"{base}/user/balance", headers)
+        if state == 200 and balance.get("is_available") is False:
+            return "empty", ""
+    return "ok", ""
 
 
-VERIFY = {"telegram": telegram, "deepseek": deepseek}
+VERIFY = {"telegram": lambda value, option: telegram(value), "model": model}
 
 
 def pairing_link(username: str) -> tuple[str, str]:

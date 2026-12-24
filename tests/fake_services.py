@@ -48,6 +48,8 @@ class Fake:
                     return self.answer(401, {})
                 if path == "/user/balance":
                     return self.answer(200, {"is_available": True})
+                if path == "/models":
+                    return self.answer(200, {"data": [{"id": "deepseek-flash"}]})
                 if path != "/chat/completions":
                     return self.answer(404, {})
                 fake.model_calls.append(params)

@@ -1,4 +1,4 @@
-# The bot, its owner and the key of the model. They only go to hermes/.env, inside the agent's data.
+# The bot and its owner. They only go to hermes/.env, inside the agent's data.
 questions:
   - id: telegram_token
     type: secret
@@ -21,14 +21,3 @@ questions:
     prompt: { en: "Who are you on Telegram?", es: "¿Quién sos en Telegram?", pt: "Quem é você no Telegram?" }
     pattern: '\d{5,15}'
     pattern_help: { en: "only digits", es: "solo números", pt: "só números" }
-  - id: model_key
-    type: secret
-    env: DEEPSEEK_API_KEY
-    verify: deepseek
-    prompt: { en: "Your DeepSeek key", es: "Tu clave de DeepSeek", pt: "Sua chave do DeepSeek" }
-    help:
-      en: "Create it at https://platform.deepseek.com/api_keys. The account needs some balance."
-      es: "Creala en https://platform.deepseek.com/api_keys. La cuenta necesita algo de saldo."
-      pt: "Crie em https://platform.deepseek.com/api_keys. A conta precisa de algum saldo."
-    pattern: 'sk-[A-Za-z0-9_-]{16,}'
-    pattern_help: { en: "it has to start with sk-", es: "tiene que empezar con sk-", pt: "tem que começar com sk-" }

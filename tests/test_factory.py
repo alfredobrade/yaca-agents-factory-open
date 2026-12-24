@@ -17,7 +17,7 @@ from fake_services import KEY, OWNER, TOKEN, Fake
 
 FACTORY = os.environ.get("FACTORY", "/opt/yaca/factory/factory.py")
 HOME = Path(FACTORY).parent.parent
-SECRETS = f"TELEGRAM_BOT_TOKEN={TOKEN}\nTELEGRAM_ALLOWED_USERS={OWNER}\nDEEPSEEK_API_KEY={KEY}\n"
+SECRETS = f"TELEGRAM_BOT_TOKEN={TOKEN}\nTELEGRAM_ALLOWED_USERS={OWNER}\nMODEL_API_KEY={KEY}\n"
 
 
 class FactoryTest(unittest.TestCase):
@@ -43,7 +43,7 @@ class FactoryTest(unittest.TestCase):
     def talk(self, answers, fake=None):
         """Answer the questions on a real terminal. An answer can be a function that gets what is on the screen."""
         url = fake.url if fake else "http://127.0.0.1:9"
-        env = {**os.environ, "YACA_TELEGRAM_API": url, "YACA_DEEPSEEK_API": url}
+        env = {**os.environ, "YACA_TELEGRAM_API": url, "YACA_MODEL_API": url}
         pid, fd = pty.fork()
         if not pid:
             os.execvpe(sys.executable, [sys.executable, FACTORY, "setup", "--data", str(self.data)], env)
@@ -133,10 +133,10 @@ class FactoryTest(unittest.TestCase):
             fake.message("/start wrong", sender=666666)
             fake.message(f"/start {code}")
 
-        # wrong option first, a zone typed by hand, a bad token, then the good one
-        status, screen = self.talk(["2", "9", "", "Yaca", "Ana", "Europe/Rome", "4", "", "", "", "123456789:" + "B" * 35, TOKEN, press_start, KEY], fake)
+        # wrong option first, a zone typed by hand, a wrong key, then the good one, a wrong token, then the good one
+        status, screen = self.talk(["2", "9", "", "Yaca", "Ana", "Europe/Rome", "4", "", "", "", "", "sk-" + "e" * 24, KEY, "123456789:" + "B" * 35, TOKEN, press_start], fake)
         self.assertEqual(status, 0, screen)
-        for text in ("elegí uno de los números", "no reconoce ese token", "@test_bot", "Hola, Ana", "La clave funciona"):
+        for text in ("elegí uno de los números", "no reconoce esa clave", "no reconoce ese token", "@test_bot", "Hola, Ana", "La clave funciona", "https://platform.deepseek.com/api_keys"):
             self.assertIn(text, screen)
         self.assertNotIn(TOKEN, screen)
         self.assertNotIn(KEY, screen)
@@ -146,17 +146,50 @@ class FactoryTest(unittest.TestCase):
         self.assertIn("Tono directo", self.read("SOUL.md"))
 
         # Again, now without services: Enter keeps everything, and only the name changes.
-        status, screen = self.talk(["", "", "", "Bea", "", "", "", "", "", "", "", ""])
+        status, screen = self.talk(["", "", "", "Bea", "", "", "", "", "", "", "", "", "", ""])
         self.assertEqual(status, 0, screen)
         self.assertEqual(self.read(".env"), env)
         self.assertIn("Bea", self.read("SOUL.md"))
         self.assertIn("Tono directo", self.read("SOUL.md"))
 
     def test_without_internet_the_number_is_typed_by_hand(self):
-        status, screen = self.talk(["1", "", "", "Ana", "", "", "", "", "", TOKEN, "abc", str(OWNER), KEY])
+        status, screen = self.talk(["1", "", "", "Ana", "", "", "", "", "", "", KEY, TOKEN, "abc", str(OWNER)])
         self.assertEqual(status, 0, screen)
         self.assertIn("could not be checked", screen)
         self.assertIn(f"TELEGRAM_ALLOWED_USERS={OWNER}\n", self.read(".env"))
+
+    def test_every_service_gets_its_own_address_and_model(self):
+        spec = yaml.safe_load((HOME / "templates" / "_common" / "model.yaml").read_text())
+        services = {o["value"]: o for o in spec["questions"][0]["options"]}
+        self.assertGreaterEqual(len(services), 4)
+        for name, option in services.items():
+            with self.subTest(name):
+                self.assertEqual(self.setup_agent(lang="en", provider=name).returncode, 0)
+                config = yaml.safe_load(self.read("config.yaml"))
+                self.assertEqual(config["model"], {"provider": "ai-service", "default": option["model"]})
+                self.assertEqual(config["providers"]["ai-service"], {"base_url": option["base_url"], "key_env": "MODEL_API_KEY"})
+                self.assertRegex(option["key_url"], r"^https://")
+                self.assertEqual(self.read(".env").count("MODEL_API_KEY="), 1)
+
+    def test_the_key_check_tells_a_bad_key_from_a_missing_model(self):
+        sys.path.insert(0, str(HOME / "factory"))
+        import checks
+        fake = Fake()
+        self.addCleanup(os.environ.pop, "YACA_MODEL_API", None)
+        os.environ["YACA_MODEL_API"] = fake.url
+        option = {"value": "other", "base_url": "https://example.test", "model": "deepseek-flash"}
+        self.assertEqual(checks.model(KEY, option), ("ok", ""))
+        self.assertEqual(checks.model(KEY, {**option, "model": "not-there"}), ("missing", "not-there"))
+        self.assertEqual(checks.model("sk-" + "x" * 24, option), ("bad", ""))
+        os.environ["YACA_MODEL_API"] = "http://127.0.0.1:9"
+        self.assertEqual(checks.model(KEY, option), ("unknown", ""))
+
+    def test_a_key_from_another_service_is_not_reused(self):
+        self.assertEqual(self.setup_agent(lang="en").returncode, 0)
+        (self.dir / "answers").write_text(json.dumps({"owner_name": "Ana", "lang": "en", "provider": "openai"}))
+        out = self.run_factory("setup", "--data", self.data, "--non-interactive", "--answers", self.dir / "answers")
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("MODEL_API_KEY", out.stderr)
 
     def test_check_finds_template_mistakes(self):
         broken = self.dir / "broken"
@@ -164,10 +197,11 @@ class FactoryTest(unittest.TestCase):
             (broken / "data" / lang).mkdir(parents=True)
             (broken / "data" / lang / name).write_text("{{model_key}} {{nobody}}")
         (broken / "template.yaml").write_text(yaml.safe_dump({
-            "name": "broken", "languages": ["en", "es"], "include": ["common:telegram.yaml"],
+            "name": "broken", "languages": ["en", "es"], "include": ["common:telegram.yaml", "common:model.yaml"],
             "questions": [{"id": "color", "type": "text", "prompt": {"en": "Color?"}}]}))
+        (broken / "data" / "en" / "config.yaml.tmpl").write_text("{{provider:nothing}}")
         out = self.run_factory("check", template=broken).stderr
-        for text in ("color.prompt: no translation for es", "'model_key' is a secret", "'nobody' has no question", "data/es/SOUL.md.tmpl: missing"):
+        for text in ("color.prompt: no translation for es", "'model_key' is a secret", "'nobody' has no question", "data/es/SOUL.md.tmpl: missing", "not a field of every option"):
             self.assertIn(text, out)
 
     def test_messages_are_translated(self):

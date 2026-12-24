@@ -35,4 +35,4 @@ Nous Research also asks redistributions not to reuse its Google OAuth client. Th
 - **Python packages:** the license of each one is in its `*.dist-info` folder (as a file or in `METADATA`), in `/usr/local/lib/python3.12/site-packages`.
 
 ## Services
-The agent uses Telegram and DeepSeek with accounts created by the person who installs it, under the terms of each service.
+The agent uses Telegram and the AI service the person chooses (DeepSeek, OpenAI, Alibaba Cloud or Anthropic) with accounts created by the person who installs it, under the terms of each service.
