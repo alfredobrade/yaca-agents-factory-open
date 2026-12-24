@@ -1,0 +1,130 @@
+# Who the person is and how the agent should be. `label` is shown in the setup; `text` is what goes into SOUL.md.
+answer_env:
+  TZ: timezone
+  HERMES_TIMEZONE: timezone
+questions:
+  - id: language
+    type: select
+    prompt: { en: "Which language should your agent speak?", es: "¿En qué idioma te habla tu agente?", pt: "Em que idioma seu agente fala?" }
+    default: { en: en, es: es_ar, pt: pt }
+    # `lang` picks the language of the files the agent is made of
+    options:
+      - { value: en, lang: en, label: "English", text: "Speak natural, clear English." }
+      - value: es_ar
+        lang: es
+        label: "Español rioplatense (vos)"
+        text: "Hablar en español rioplatense, con voseo (vos tenés, podés, mirá)."
+      - value: es_neutro
+        lang: es
+        label: "Español neutro (tú)"
+        text: "Hablar en español neutro, con tuteo (tú tienes, puedes, mira)."
+      - { value: pt, lang: pt, label: "Português", text: "Falar em português do Brasil, de forma natural." }
+  - id: bot_name
+    type: text
+    prompt: { en: "What is your agent called?", es: "¿Cómo se llama tu agente?", pt: "Como seu agente se chama?" }
+    default: Teyu
+    pattern: '[^\n{}]{1,40}'
+    pattern_help: { en: "up to 40 characters", es: "hasta 40 caracteres", pt: "até 40 caracteres" }
+  - id: owner_name
+    type: text
+    prompt: { en: "And you? What should it call you?", es: "¿Y vos? ¿Cómo querés que te llame?", pt: "E você? Como quer que ele te chame?" }
+    pattern: '[^\n{}]{1,60}'
+    pattern_help: { en: "up to 60 characters", es: "hasta 60 caracteres", pt: "até 60 caracteres" }
+  - id: timezone
+    type: timezone
+    prompt: { en: "Where do you live?", es: "¿Dónde vivís?", pt: "Onde você mora?" }
+    help:
+      en: "It sets the time of your reminders. If yours is missing, write it: Europe/Rome, Asia/Tokyo..."
+      es: "Define la hora de tus recordatorios. Si falta la tuya, escribila: Europe/Rome, Asia/Tokyo..."
+      pt: "Define a hora dos seus lembretes. Se faltar o seu, escreva: Europe/Rome, Asia/Tokyo..."
+    default: { en: America/New_York, es: America/Argentina/Buenos_Aires, pt: America/Sao_Paulo }
+    options:
+      - { value: America/Argentina/Buenos_Aires, label: "Argentina" }
+      - { value: America/Sao_Paulo, label: { en: "Brazil (São Paulo)", es: "Brasil (São Paulo)", pt: "Brasil (São Paulo)" } }
+      - { value: America/Santiago, label: "Chile" }
+      - { value: America/Bogota, label: { en: "Colombia", es: "Colombia", pt: "Colômbia" } }
+      - { value: America/Mexico_City, label: { en: "Mexico (Mexico City)", es: "México (Ciudad de México)", pt: "México (Cidade do México)" } }
+      - { value: America/Asuncion, label: { en: "Paraguay", es: "Paraguay", pt: "Paraguai" } }
+      - { value: America/Lima, label: { en: "Peru", es: "Perú", pt: "Peru" } }
+      - { value: America/Montevideo, label: { en: "Uruguay", es: "Uruguay", pt: "Uruguai" } }
+      - { value: America/New_York, label: { en: "United States (East)", es: "Estados Unidos (Este)", pt: "Estados Unidos (Leste)" } }
+      - { value: America/Chicago, label: { en: "United States (Central)", es: "Estados Unidos (Centro)", pt: "Estados Unidos (Centro)" } }
+      - { value: America/Los_Angeles, label: { en: "United States (Pacific)", es: "Estados Unidos (Pacífico)", pt: "Estados Unidos (Pacífico)" } }
+      - { value: Europe/Madrid, label: { en: "Spain", es: "España", pt: "Espanha" } }
+      - { value: Europe/Lisbon, label: "Portugal" }
+      - { value: Europe/London, label: { en: "United Kingdom", es: "Reino Unido", pt: "Reino Unido" } }
+  - id: tone
+    type: select
+    prompt: { en: "What is it like?", es: "¿Qué personalidad tiene?", pt: "Que personalidade ele tem?" }
+    default: warm
+    options:
+      - value: warm
+        label: { en: "Warm and relaxed", es: "Cercano y relajado", pt: "Próximo e descontraído" }
+        text:
+          en: "Warm and relaxed, like a friend who helps: natural, never solemn."
+          es: "Tono cercano y relajado, como un amigo que ayuda: natural, sin solemnidad."
+          pt: "Tom próximo e descontraído, como um amigo que ajuda: natural, sem solenidade."
+      - value: professional
+        label: { en: "Professional", es: "Profesional", pt: "Profissional" }
+        text:
+          en: "Professional and sober: clear, polite, no jokes."
+          es: "Tono profesional y sobrio: claro, educado, sin bromas."
+          pt: "Tom profissional e sóbrio: claro, educado, sem piadas."
+      - value: funny
+        label: { en: "Funny", es: "Divertido", pt: "Divertido" }
+        text:
+          en: "Funny, with light humor and without overdoing it: helping comes first."
+          es: "Tono divertido, con humor liviano y sin pasarse: la ayuda es lo primero."
+          pt: "Tom divertido, com humor leve e sem exagerar: a ajuda vem primeiro."
+      - value: direct
+        label: { en: "Straight to the point", es: "Directo", pt: "Direto" }
+        text:
+          en: "Direct: straight to the point, no long greetings."
+          es: "Tono directo: ir al punto, sin saludos largos ni rodeos."
+          pt: "Tom direto: ir ao ponto, sem saudações longas nem rodeios."
+  - id: length
+    type: select
+    prompt: { en: "How long are its answers?", es: "¿Qué tan largas son sus respuestas?", pt: "Qual o tamanho das respostas?" }
+    default: short
+    options:
+      - value: short
+        label: { en: "Short", es: "Breves", pt: "Curtas" }
+        text:
+          en: "Short answers: a few lines, more only when asked."
+          es: "Respuestas breves: pocas líneas, y ampliar solo si lo piden."
+          pt: "Respostas curtas: poucas linhas, e ampliar só se pedirem."
+      - value: normal
+        label: { en: "Normal", es: "Normales", pt: "Normais" }
+        text:
+          en: "Answers of normal length: complete, without repeating or padding."
+          es: "Respuestas de largo normal: completas, sin repetir ni rellenar."
+          pt: "Respostas de tamanho normal: completas, sem repetir nem encher."
+      - value: detailed
+        label: { en: "Detailed", es: "Detalladas", pt: "Detalhadas" }
+        text:
+          en: "Detailed answers that explain why, with lists when they help."
+          es: "Respuestas con detalle, que explican el porqué, con listas cuando ayudan."
+          pt: "Respostas detalhadas, que explicam o porquê, com listas quando ajudam."
+  - id: emojis
+    type: select
+    prompt: { en: "Emojis?", es: "¿Emojis?", pt: "Emojis?" }
+    default: few
+    options:
+      - value: none
+        label: { en: "None", es: "Ninguno", pt: "Nenhum" }
+        text: { en: "No emojis.", es: "Sin emojis.", pt: "Sem emojis." }
+      - value: few
+        label: { en: "A few", es: "Pocos", pt: "Poucos" }
+        text: { en: "An emoji now and then, where it adds something.", es: "Algún emoji de vez en cuando, donde aporta.", pt: "Um emoji de vez em quando, onde acrescenta." }
+      - value: many
+        label: { en: "Lots", es: "Muchos", pt: "Muitos" }
+        text: { en: "Plenty of emojis.", es: "Emojis seguido, para darle vida a los mensajes.", pt: "Muitos emojis, para dar vida às mensagens." }
+  - id: about_you
+    type: text
+    required: false
+    prompt:
+      en: "Anything it should know about you? Work, tastes, things to avoid. You can leave it empty."
+      es: "¿Algo que quieras que sepa de vos? Trabajo, gustos, cosas a evitar. Podés dejarlo vacío."
+      pt: "Algo que ele deva saber sobre você? Trabalho, gostos, coisas a evitar. Pode deixar vazio."
+    pattern: '[^\n{}]{0,400}'
+    pattern_help: { en: "up to 400 characters, on one line", es: "hasta 400 caracteres, en una línea", pt: "até 400 caracteres, em uma linha" }

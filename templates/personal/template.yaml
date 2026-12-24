@@ -1,0 +1,4 @@
+name: personal
+title: { en: "Your personal agent", es: "Tu agente personal", pt: "Seu agente pessoal" }
+languages: [en, es, pt]
+include: ["common:persona.yaml", "common:telegram.yaml"]

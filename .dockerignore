@@ -1,0 +1,6 @@
+*
+!factory/*.py
+!factory/*.yaml
+!templates
+!LICENSE
+!THIRD_PARTY_NOTICES.md

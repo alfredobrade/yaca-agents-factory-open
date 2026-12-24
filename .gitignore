@@ -1,0 +1,7 @@
+# Keys and local data: never commit
+*.env
+.env*
+secrets/
+*.key
+data-local/
+__pycache__/

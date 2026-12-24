@@ -1,0 +1,33 @@
+# Written by the factory. Hermes reads it when it starts.
+model:
+  provider: deepseek-api
+  default: deepseek-flash
+# Declared by hand: Hermes 0.19.0's own "deepseek" provider turns deepseek-flash into deepseek-chat, a name DeepSeek retired.
+providers:
+  deepseek-api:
+    base_url: https://api.deepseek.com
+    key_env: DEEPSEEK_API_KEY
+agent:
+  max_turns: 20
+  # This agent talks, remembers and reminds. It cannot run programs, open files or browse. It applies to reminders too.
+  disabled_toolsets: [terminal, file, code_execution, browser, computer_use, web, search, x_search, skills, delegation, vision, video, image_gen, video_gen, tts, project, kanban, homeassistant, spotify]
+platform_toolsets:
+  telegram: [clarify, cronjob, memory, session_search, todo]
+  cron: [memory, session_search]
+platforms:
+  telegram:
+    enabled: true
+    extra:
+      # Hermes has some 60 slash commands for its operators. Nobody is an operator here, so only these work.
+      allow_admin_from: [nobody]
+      user_allowed_commands: [new, stop, retry, start]
+      command_menu: { max_commands: 4, priority_mode: replace, priority: [new, stop, retry, help] }
+display:
+  language: {{lang}}
+  tool_progress: "off"
+cron:
+  wrap_response: false
+stt:
+  enabled: false
+session_reset:
+  mode: none

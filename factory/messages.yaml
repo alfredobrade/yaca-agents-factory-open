@@ -1,0 +1,118 @@
+# What the setup says. {name} is filled in by factory.py.
+welcome:
+  en: |
+    == {title} ==
+    A few questions and your agent is ready. Press Enter to accept what is marked with * or in [brackets].
+    Ctrl+C leaves without saving anything.
+  es: |
+    == {title} ==
+    Unas preguntas y tu agente queda listo. Con Enter aceptás lo marcado con * o entre [corchetes].
+    Con Ctrl+C salís sin guardar nada.
+  pt: |
+    == {title} ==
+    Algumas perguntas e seu agente fica pronto. Com Enter você aceita o que está marcado com * ou entre [colchetes].
+    Com Ctrl+C você sai sem salvar nada.
+number: { en: "number", es: "número", pt: "número" }
+yes_no: { en: "y/n", es: "s/n", pt: "s/n" }
+"yes": { en: "y", es: "s", pt: "s" }
+"no": { en: "n", es: "n", pt: "n" }
+hidden: { en: "(what you paste is not shown)", es: "(lo que pegues no se ve)", pt: "(o que você colar não aparece)" }
+dash_clears: { en: "(- to clear it)", es: "(- para borrarlo)", pt: "(- para apagar)" }
+keep_secret: { en: "Already set. Enter keeps it.", es: "Ya está cargado. Con Enter se conserva.", pt: "Já está salvo. Enter mantém." }
+checking: { en: "Checking...", es: "Verificando...", pt: "Verificando..." }
+pick_one: { en: "choose one of the numbers", es: "elegí uno de los números", pt: "escolha um dos números" }
+yes_or_no: { en: "answer y or n", es: "respondé s o n", pt: "responda s ou n" }
+required: { en: "this one is needed", es: "este dato hace falta", pt: "este dado é necessário" }
+bad_format: { en: "that format is not valid", es: "ese formato no es válido", pt: "esse formato não é válido" }
+bad_timezone:
+  en: "choose a number or write a zone such as Europe/Rome"
+  es: "elegí un número o escribí una zona como Europe/Rome"
+  pt: "escolha um número ou escreva um fuso como Europe/Rome"
+telegram_ok: { en: "Found your bot: @{detail}", es: "Encontré tu bot: @{detail}", pt: "Encontrei seu bot: @{detail}" }
+telegram_bad:
+  en: "Telegram does not recognize that token. Copy it again from @BotFather."
+  es: "Telegram no reconoce ese token. Copialo de nuevo desde @BotFather."
+  pt: "O Telegram não reconhece esse token. Copie de novo do @BotFather."
+telegram_unknown:
+  en: "Telegram did not answer, so the token could not be checked. It is kept as it is."
+  es: "Telegram no respondió y no se pudo verificar el token. Queda como lo escribiste."
+  pt: "O Telegram não respondeu e não deu para verificar o token. Ele fica como você escreveu."
+deepseek_ok: { en: "The key works.", es: "La clave funciona.", pt: "A chave funciona." }
+deepseek_empty:
+  en: "The key works but the account has no balance. Add some at platform.deepseek.com or the agent will not answer."
+  es: "La clave funciona pero la cuenta no tiene saldo. Cargá en platform.deepseek.com o el agente no va a responder."
+  pt: "A chave funciona mas a conta não tem saldo. Adicione em platform.deepseek.com ou o agente não vai responder."
+deepseek_bad:
+  en: "DeepSeek does not recognize that key. Create another one at platform.deepseek.com."
+  es: "DeepSeek no reconoce esa clave. Creá otra en platform.deepseek.com."
+  pt: "O DeepSeek não reconhece essa chave. Crie outra em platform.deepseek.com."
+deepseek_unknown:
+  en: "DeepSeek did not answer, so the key could not be checked. It is kept as it is."
+  es: "DeepSeek no respondió y no se pudo verificar la clave. Queda como la escribiste."
+  pt: "O DeepSeek não respondeu e não deu para verificar a chave. Ela fica como você escreveu."
+pair:
+  en: |
+    Open this link on the phone or computer where you use Telegram, and press Start:
+      {link}
+    (Or send this code to your bot: {code})
+    Waiting for you... Ctrl+C to type your number by hand.
+  es: |
+    Abrí este link en el teléfono o la computadora donde usás Telegram, y tocá Iniciar:
+      {link}
+    (O mandale este código a tu bot: {code})
+    Te espero... Con Ctrl+C escribís tu número a mano.
+  pt: |
+    Abra este link no celular ou computador onde você usa o Telegram, e toque em Iniciar:
+      {link}
+    (Ou mande este código para o seu bot: {code})
+    Esperando você... Com Ctrl+C você escreve seu número à mão.
+pair_ok:
+  en: "Hi, {name}. The agent will answer only to you."
+  es: "Hola, {name}. El agente te va a responder solo a vos."
+  pt: "Oi, {name}. O agente vai responder só a você."
+pair_failed:
+  en: |
+    Your message did not arrive. You can type your Telegram number: @userinfobot tells you which it is.
+  es: |
+    No llegó tu mensaje. Podés escribir tu número de Telegram: @userinfobot te dice cuál es.
+  pt: |
+    Sua mensagem não chegou. Você pode escrever seu número do Telegram: o @userinfobot diz qual é.
+run_command:
+  en: &run "docker run -d --name yaca-agent --restart unless-stopped --memory 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges -v yaca-agent:/data {image}"
+  es: *run
+  pt: *run
+done:
+  en: |
+    Saved. Now start your agent with this command:
+
+    {command}
+
+    Then write to your bot on Telegram.
+  es: |
+    Guardado. Ahora encendé tu agente con este comando:
+
+    {command}
+
+    Después escribile a tu bot por Telegram.
+  pt: |
+    Salvo. Agora ligue seu agente com este comando:
+
+    {command}
+
+    Depois escreva para o seu bot no Telegram.
+updated:
+  en: |
+    Saved. If the agent is already running, restart it with: docker restart yaca-agent
+    If not, start it with:
+
+    {command}
+  es: |
+    Guardado. Si el agente ya está andando, reinicialo con: docker restart yaca-agent
+    Si no, encendelo con:
+
+    {command}
+  pt: |
+    Salvo. Se o agente já está rodando, reinicie com: docker restart yaca-agent
+    Se não, ligue com:
+
+    {command}
